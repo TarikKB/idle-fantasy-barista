@@ -215,7 +215,7 @@ public class ResourceManagerScript : MonoBehaviour
 
     private void UpdateGoldText()
     {
-        goldText.text = gold.ToString("F0");
+        goldText.text = GoldAmountFormatter.Format(gold);
     }
 
     private void UpdateBeansText()

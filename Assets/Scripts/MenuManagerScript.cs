@@ -131,7 +131,7 @@ public class MenuManagerScript : MonoBehaviour
             if (SaleRules.CanSellMachine(maker, purchasedMachineCount))
             {
                 //TODO: @gmaddalozzo for future reference make this auto translate. 
-                sellPanelText.text = $"Sell for ${maker.GetSellValue()}?";
+                sellPanelText.text = $"Sell for ${GoldAmountFormatter.Format(maker.GetSellValue())}?";
                 sellPanelConfirmButton.SetActive(true); 
             }
             else

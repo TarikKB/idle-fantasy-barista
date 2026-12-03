@@ -39,11 +39,11 @@ public class CMListing : MonoBehaviour
             iconImage.sprite = coffeeMakerData.icons[0];
             statsText.text = $"{coffeeMakerData.coffeeMakerName}\n" +
                              $"Brew Time: {coffeeMakerData.brewTimeSeconds}s\n" +
-                             $"Sell Price: ${coffeeMakerData.sellPrice}\n" +
+                             $"Sell Price: ${GoldAmountFormatter.Format(coffeeMakerData.sellPrice)}\n" +
                              $"Beans Required: {coffeeMakerData.beansRequired}\n" +
                              (MobileSaveManager.Instance != null && MobileSaveManager.Instance.Resources != null && MobileSaveManager.Instance.Resources.IsMachineUnlocked(coffeeMakerData)
                                  ? "Permanently unlocked" : $"Unlock at Fame {coffeeMakerData.unlockLevel}");
-            costText.text = $"Cost: ${coffeeMakerData.purchaseCost}";
+            costText.text = $"Cost: ${GoldAmountFormatter.Format(coffeeMakerData.purchaseCost)}";
         }
     }
 

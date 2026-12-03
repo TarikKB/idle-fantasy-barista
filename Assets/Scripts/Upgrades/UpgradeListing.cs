@@ -19,6 +19,6 @@ public class UpgradeListing : MonoBehaviour
     {
         levelText.text = $"Level: {currentLevel + 1}";
         float nextCost = upgradeLevelData.GetCost(currentLevel);
-        costText.text = $"Cost: ${nextCost:N0}";
+        costText.text = $"Cost: ${GoldAmountFormatter.Format(nextCost)}";
     }
 }
