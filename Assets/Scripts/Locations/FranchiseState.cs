@@ -4,6 +4,7 @@ using System.Collections.Generic;
 [Serializable]
 public class FranchiseState
 {
+    // New states become schema 2 when the first employee-production snapshot is prepared.
     public int schemaVersion = 1;
     public double gold = 100;
     public int tickets;
@@ -28,6 +29,8 @@ public class LocationState
     // Slot order matches MobileSaveManager's serialized sceneCoffeeMakers list.
     public List<CoffeeMakerSaveData> machines = new List<CoffeeMakerSaveData>();
     public List<string> staffIds = new List<string> { "", "", "" };
+    // Employee earning potential. Online eligibility is restricted to retired cafés.
     public double goldPerSecond;
+    public EmployeeProduction employeeProduction;
     public double lifetimeRevenue;
 }

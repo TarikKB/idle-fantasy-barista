@@ -88,7 +88,7 @@ public class LocationsPanel : MonoBehaviour
         }
         if (_franchise.GetLocation(_selectedId) == null) _selectedId = _franchise.Active.id;
         _franchise.Save.CaptureActive(_franchise.Active);
-        _summary.text = $"Shared gold: {GoldAmountFormatter.Format(_franchise.Save.Resources.gold)}\nRetired income: {GoldAmountFormatter.Format(_franchise.TotalRetiredRate * 60)} gold/min  |  Highest Fame: {_franchise.State.highestFame}";
+        _summary.text = $"Shared gold: {GoldAmountFormatter.Format(_franchise.Save.Resources.gold)}\nRetired staff income: {GoldAmountFormatter.Format(_franchise.TotalRetiredRate * 60)} gold/min  |  Highest Fame: {_franchise.State.highestFame}";
         int n = 0;
         for (int index = _franchise.State.locations.Count - 1; index >= 0; index--)
         {
@@ -96,7 +96,7 @@ public class LocationsPanel : MonoBehaviour
             if (n >= _locationRows.Count) _locationRows.Add(Instantiate(_locationTemplate, _locationContent));
             var row = _locationRows[n++]; row.gameObject.SetActive(true);
             row.GetComponentInChildren<TMPro.TextMeshProUGUI>(true).text = $"{cafe.name}  |  {(cafe.retired ? "Retired" : "Current")}  |  Fame {cafe.fameLevel}" +
-                (cafe.retired ? $"  |  {GoldAmountFormatter.Format(cafe.goldPerSecond * 60)}/min" : "") + (_selectedId == cafe.id ? "  • Viewing" : "  • View");
+                $"  |  Staff {_franchise.EmployeeCount(cafe)}/3  |  {GoldAmountFormatter.Format(_franchise.CalculateRate(cafe) * 60)}/min" + (_selectedId == cafe.id ? "  • Viewing" : "  • View");
             string id = cafe.id; row.onClick.RemoveAllListeners(); row.onClick.AddListener(() => Select(id));
         }
         for (; n < _locationRows.Count; n++) _locationRows[n].gameObject.SetActive(false);
@@ -107,7 +107,9 @@ public class LocationsPanel : MonoBehaviour
         var u = selected.upgrades;
         text.Append($"Local upgrades: Beans {u.beanRateLevel} • Storage {u.beanLimitLevel} • Sales {u.sellPriceLevel}\nTickets {u.ticketRateLevel} • Fame XP {u.fameBonusLevel}\nTeam: ");
         for (int i = 0; i < 3; i++) { if (i > 0) text.Append(" | "); var staff = _franchise.GetAssignedEmployee(selected, i); text.Append(staff == null ? "Empty" : staff.characterName); }
-        text.Append(selected.retired ? "\nGold only. Fame, tickets and storage do not boost steady passive income." : "\nViewing other cafés does not change your active brewing location.");
+        int staffCount = _franchise.EmployeeCount(selected);
+        text.Append($"\nStaff {staffCount}/3 — {_franchise.Config.EmployeeEfficiency(staffCount) * 100:0}% efficiency | {GoldAmountFormatter.Format(_franchise.CalculateRate(selected) * 60)} gold/min");
+        text.Append(staffCount == 0 ? "\nAssign an employee to enable passive sales." : selected.retired ? "\nEmployee sales online and offline. Gold only." : "\nEmployee sales while offline only. Gold only.");
         _detail.text = text.ToString();
         _requirements.text = $"Current café Fame {_franchise.Save.Resources.fameLevel}/{_franchise.Config.RequiredFame} • Opening: {GoldAmountFormatter.Format(_franchise.Config.OpeningCost)} gold";
         _expandButton.interactable = _franchise.CanExpand;
@@ -149,8 +151,8 @@ public class LocationsPanel : MonoBehaviour
         if (source == null || target == null) return;
         if (source == _franchise.Active || target == _franchise.Active) _franchise.Save.CaptureActive(_franchise.Active);
         _modalText.text = $"Transfer {staff.characterName}?\n\nFrom {source.name} to {target.name}.\nThis employee can only work at one café.\n\n" +
-            (source.retired ? $"{source.name}: {GoldAmountFormatter.Format(source.goldPerSecond * 60)} → {GoldAmountFormatter.Format(_franchise.PreviewRate(source, staff, false) * 60)} gold/min\n" : $"{source.name} loses their active buff.\n") +
-            (target.retired ? $"{target.name}: {GoldAmountFormatter.Format(target.goldPerSecond * 60)} → {GoldAmountFormatter.Format(_franchise.PreviewRate(target, staff, true) * 60)} gold/min" : $"{target.name} gains their active buff.");
+            $"{source.name}: {GoldAmountFormatter.Format(_franchise.CalculateRate(source) * 60)} → {GoldAmountFormatter.Format(_franchise.PreviewRate(source, staff, false) * 60)} gold/min\n" +
+            $"{target.name}: {GoldAmountFormatter.Format(_franchise.CalculateRate(target) * 60)} → {GoldAmountFormatter.Format(_franchise.PreviewRate(target, staff, true) * 60)} gold/min\n\nCurrent café: offline only. Retired cafés: online and offline. No staff means no passive sales.";
         _confirmButton.interactable = true; _modal.SetActive(true);
     }
     private void Confirm()
@@ -163,7 +165,7 @@ public class LocationsPanel : MonoBehaviour
     }
     private void ShowOffline()
     {
-        _offlineText.text = $"Welcome back!\n\nYour retired cafés earned {GoldAmountFormatter.Format(_franchise.LastOfflineGold)} gold.\nAlready added to your shared wallet.\n\nOffline production is capped at {_franchise.Config.OfflineCapSeconds / 3600f:0.#} hours.";
+        _offlineText.text = $"Welcome back!\n\nCurrent café staff sales: {GoldAmountFormatter.Format(_franchise.LastCurrentOfflineGold)} gold\nRetired café staff sales: {GoldAmountFormatter.Format(_franchise.LastRetiredOfflineGold)} gold\nTotal: {GoldAmountFormatter.Format(_franchise.LastOfflineGold)} gold\nAlready added to your shared wallet.\n\nProduction time: {_franchise.LastOfflineSeconds / 3600:0.##} hours\nMaximum: {_franchise.Config.OfflineCapSeconds / 3600f:0.#} hours.";
         _offlineModal.SetActive(true);
     }
 }

@@ -18,10 +18,16 @@ public static class FranchiseVerification
         machine.id = "fixture"; machine.brewTimeSeconds = 5; machine.sellPrice = 5; machine.beansRequired = 1;
         var cafe = new LocationState { id = "fixture", name = "Fixture" };
         cafe.machines.Add(new CoffeeMakerSaveData { coffeeMakerId = machine.id });
-        double rate = LocationIncomeCalculator.Calculate(cafe, id => machine, id => null, staff => 0, .3f);
-        Check(Math.Abs(rate - .3) < .000001, "Baseline sustainable income 0.30/sec");
+        var employee = ScriptableObject.CreateInstance<GCData>();
+        employee.id = "fixture-staff";
+        var employeeSettings = new SerializedObject(employee);
+        employeeSettings.FindProperty("buffType").enumValueIndex = (int)EmployeeBuffType.FameXP;
+        employeeSettings.ApplyModifiedPropertiesWithoutUndo();
+        cafe.staffIds[0] = employee.id;
+        double rate = LocationIncomeCalculator.Calculate(cafe, id => machine, id => id == employee.id ? employee : null, staff => 1, .3f);
+        Check(Math.Abs(rate - .3) < .000001, "Staffed sustainable income 0.30/sec");
         machine.beansRequired = 10;
-        rate = LocationIncomeCalculator.Calculate(cafe, id => machine, id => null, staff => 0, .3f);
+        rate = LocationIncomeCalculator.Calculate(cafe, id => machine, id => id == employee.id ? employee : null, staff => 1, .3f);
         Check(Math.Abs(rate - .15) < .000001, "Bean supply scales demand proportionally");
         machine.brewTimeSeconds = 0;
         Check(LocationIncomeCalculator.Calculate(cafe, id => machine, id => null, staff => 0, .3f) == 0, "Invalid duration skipped");
@@ -43,7 +49,7 @@ public static class FranchiseVerification
             Check(FranchiseSaveStore.Write(path, state, out error), "Corrupt primary repaired without destroying backup");
             Check(!FranchiseSaveStore.Write(Path.Combine(path, "invalid.json"), state, out error), "Filesystem failure reported");
         }
-        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); UnityEngine.Object.DestroyImmediate(machine); }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); UnityEngine.Object.DestroyImmediate(machine); UnityEngine.Object.DestroyImmediate(employee); }
     }
 
     private static FranchiseManager _manager;
@@ -71,7 +77,8 @@ public static class FranchiseVerification
         Check(!_manager.TryOpenLocation(formerId) && resources.gold == 50000 && _manager.State.locations.Count == 1 && !_manager.Active.retired,
             "Failed durable commit cannot charge or retire café");
         overrideField.SetValue(save, originalDirectory);
-        Check(_manager.TryOpenLocation(formerId), "Exactly affordable expansion succeeds");
+        bool expanded = _manager.TryOpenLocation(formerId);
+        Check(expanded, "Exactly affordable expansion succeeds; error=" + _manager.LastError + "; ready=" + _manager.Ready + "; canExpand=" + _manager.CanExpand);
         Check(_manager.State.locations.Count == 2 && resources.fameLevel == 1 && resources.xp == 0, "New café resets Fame and XP");
         Check(resources.gold < .1 && resources.purchasedMachineCount == 1, "Only opening cost charged; basic starter supplied");
         Check(_manager.State.locations[0].retired && _manager.State.locations[0].staffIds.Exists(id => !string.IsNullOrEmpty(id)), "Old café retains staff and machines");
@@ -88,10 +95,11 @@ public static class FranchiseVerification
         save.Roster.AddCharacter(fourth);
         Check(!_manager.TryAssign(fourth, _manager.Active.id) && _manager.Employer(fourth) == null, "Full team rejects without mutation");
         Check(_manager.TryAssign(fourth, _manager.State.locations[0].id), "Retired café can be staffed");
-        double expected = _manager.TotalRetiredRate * 28800;
+        double expected = (_manager.TotalRetiredRate + _manager.CalculateRate(_manager.Active)) * 28800;
         var pause = typeof(FranchiseManager).GetMethod("Pause", BindingFlags.NonPublic | BindingFlags.Instance);
         var resume = typeof(FranchiseManager).GetMethod("Resume", BindingFlags.NonPublic | BindingFlags.Instance);
         pause.Invoke(_manager, null);
+        save.SaveGame();
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _manager.State.settledThroughUtc = now - 86400;
         resources.SetGold(10); _manager.State.gold = 10;

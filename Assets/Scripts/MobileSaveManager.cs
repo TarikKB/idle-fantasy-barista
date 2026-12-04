@@ -69,6 +69,9 @@ public class MobileSaveManager : MonoBehaviour
     public bool IsInitialized { get; private set; }
     public event Action Loaded;
     public event Action BeforeSave;
+    public event Action SnapshotCaptured;
+    public Func<long, bool> OfflineSettlement { get; set; }
+    public Func<bool> CanPersist { get; set; }
     public event Action Pausing;
     public event Action<long> Resuming;
     public ResourceManagerScript Resources => resourceManager;
@@ -100,7 +103,14 @@ public class MobileSaveManager : MonoBehaviour
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var active = State.locations.Find(location => location.id == State.activeLocationId);
         long elapsed = State.settledThroughUtc > 0 ? Math.Max(0, now - State.settledThroughUtc) : 0;
-        ApplyState(State, elapsed);
+        if (OfflineSettlement != null)
+        {
+            // Definitions and ownership are needed by settlement, but don't grant resources yet.
+            rosterManager.LoadFromSaveData(new RosterSaveData { ownedCharacters = State.ownedCharacters, assignedCharacterIds = active.staffIds });
+            if (!OfflineSettlement(now)) return;
+            ApplyState(State);
+        }
+        else ApplyState(State, elapsed);
         IsInitialized = true;
         Loaded?.Invoke();
         SaveGame();
@@ -188,13 +198,14 @@ public class MobileSaveManager : MonoBehaviour
 
     public void SaveGame()
     {
-        if (!IsInitialized) return;
+        if (!IsInitialized || (CanPersist != null && !CanPersist())) return;
         BeforeSave?.Invoke();
         var cafe = State.locations.Find(location => location.id == State.activeLocationId);
         CaptureActive(cafe);
         State.gold = resourceManager.gold; State.tickets = (int)resourceManager.tickets;
         State.ownedCharacters = rosterManager.ToSaveData().ownedCharacters;
         State.highestFame = Math.Max(State.highestFame, cafe.fameLevel);
+        SnapshotCaptured?.Invoke();
         Commit(State);
     }
     private void OnApplicationPause(bool pause)

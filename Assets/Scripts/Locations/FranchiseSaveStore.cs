@@ -9,7 +9,7 @@ public static class FranchiseSaveStore
 
     public static bool Valid(FranchiseState state)
     {
-        if (state == null || state.schemaVersion != 1 || state.locations == null || state.locations.Count == 0 ||
+        if (state == null || (state.schemaVersion != 1 && state.schemaVersion != 2) || state.locations == null || state.locations.Count == 0 ||
             state.ownedCharacters == null || state.unlockedMachineIds == null || !Finite(state.gold) || state.gold < 0) return false;
         var ids = new HashSet<string>();
         int active = 0;
@@ -18,6 +18,8 @@ public static class FranchiseSaveStore
             if (cafe == null || string.IsNullOrEmpty(cafe.id) || !ids.Add(cafe.id) || cafe.machines == null || cafe.upgrades == null || cafe.staffIds == null ||
                 cafe.fameLevel < 1 || !Finite(cafe.goldPerSecond) || cafe.goldPerSecond < 0 || !Finite(cafe.lifetimeRevenue) || cafe.lifetimeRevenue < 0 ||
                 float.IsNaN(cafe.beans) || float.IsInfinity(cafe.beans) || float.IsNaN(cafe.xp) || float.IsInfinity(cafe.xp)) return false;
+            if (state.schemaVersion == 2 && (!EmployeeIncomeSettlement.Matches(cafe) ||
+                Math.Abs(cafe.goldPerSecond - cafe.employeeProduction.goldPerSecond) > Math.Max(1, cafe.goldPerSecond) * .0000001)) return false;
             if (!cafe.retired) { active++; if (cafe.id != state.activeLocationId) return false; }
         }
         return active == 1;

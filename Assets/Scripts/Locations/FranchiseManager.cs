@@ -13,13 +13,17 @@ public class FranchiseManager : MonoBehaviour
     private double _lastAutosave;
     private bool _suspended = true;
     private bool _restoring;
+    private bool _offlineBlocked;
     public bool IsTransitioning { get; private set; }
     public FranchiseState State => _save == null ? null : _save.State;
     public FranchiseConfig Config => _config;
     public MobileSaveManager Save => _save;
     public LocationState Active => State == null ? null : GetLocation(State.activeLocationId);
-    public bool Ready => _save != null && _save.IsInitialized && State != null && _config != null && _config.IsValid;
+    public bool Ready => !_offlineBlocked && _save != null && _save.IsInitialized && State != null && _config != null && _config.IsValid;
     public double LastOfflineGold { get; private set; }
+    public double LastCurrentOfflineGold { get; private set; }
+    public double LastRetiredOfflineGold { get; private set; }
+    public double LastOfflineSeconds { get; private set; }
     public event Action Changed;
     public event Action OfflineIncomeCredited;
     public event Action<GCData, string> TransferRequested;
@@ -31,6 +35,9 @@ public class FranchiseManager : MonoBehaviour
         if (_save == null) return;
         _save.Loaded += HandleLoaded;
         _save.BeforeSave += SettleOnline;
+        _save.SnapshotCaptured += RecalculateRates;
+        _save.OfflineSettlement = CreditOffline;
+        _save.CanPersist = () => !_offlineBlocked;
         _save.Pausing += Pause;
         _save.Resuming += Resume;
         _save.Roster.BeforeRosterChanged += SettleOnline;
@@ -43,6 +50,8 @@ public class FranchiseManager : MonoBehaviour
     {
         if (_save == null) return;
         _save.Loaded -= HandleLoaded; _save.BeforeSave -= SettleOnline;
+        _save.SnapshotCaptured -= RecalculateRates;
+        _save.OfflineSettlement = null; _save.CanPersist = null;
         _save.Pausing -= Pause; _save.Resuming -= Resume;
         if (_save.Roster != null)
         {
@@ -60,8 +69,11 @@ public class FranchiseManager : MonoBehaviour
     {
         if (_config == null || !_config.IsValid) { LastError = "Franchise settings or starter machine are missing."; Debug.LogError(LastError); return; }
         _restoring = true;
-        // Pay stored rates first; ownership restoration may have advanced levels after a rebalance.
-        CreditOffline(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        if (State.schemaVersion == 1)
+        {
+            LastOfflineGold = LastCurrentOfflineGold = LastRetiredOfflineGold = LastOfflineSeconds = 0;
+        }
+        // LoadGame has already committed offline earnings before applying the scene state.
         _save.Roster.AssignedEmployeeQuery = slot => GetAssignedEmployee(Active, slot);
         _save.Roster.ToggleAssignmentOverride = ToggleActiveAssignment;
         NormalizeAssignments();
@@ -71,6 +83,7 @@ public class FranchiseManager : MonoBehaviour
         _restoring = false; _suspended = false;
         _lastRealtime = _lastAutosave = Time.realtimeSinceStartupAsDouble;
         Changed?.Invoke();
+        if (LastOfflineGold > 0) OfflineIncomeCredited?.Invoke();
     }
 
     public LocationState GetLocation(string id) => State == null ? null : State.locations.Find(cafe => cafe.id == id);
@@ -162,19 +175,23 @@ public class FranchiseManager : MonoBehaviour
     private void RosterChanged()
     {
         if (!Ready || _restoring) return;
+        _save.CaptureActive(Active);
+        State.ownedCharacters = _save.Roster.ToSaveData().ownedCharacters;
         RecalculateRates(); Changed?.Invoke();
     }
+    public int EmployeeCount(LocationState cafe) => LocationIncomeCalculator.EmployeeCount(cafe, _save.Roster.GetCharacterById, _save.Roster.GetLevel);
     public double CalculateRate(LocationState cafe) => LocationIncomeCalculator.Calculate(cafe, _save.GetCoffeeMakerById,
-        _save.Roster.GetCharacterById, _save.Roster.GetLevel, _config.PassiveEfficiency,
+        _save.Roster.GetCharacterById, _save.Roster.GetLevel, _config.EmployeeEfficiency(EmployeeCount(cafe)),
         _save.Resources.MaxCostReduction, _save.Resources.MaxTipChance, _save.Resources.TipGoldBonus);
     private void RecalculateRates() { RecalculateRates(State); }
     private void RecalculateRates(FranchiseState state)
     {
-        foreach (var cafe in state.locations) cafe.goldPerSecond = cafe.retired ? CalculateRate(cafe) : 0;
+        EmployeeIncomeSettlement.Prepare(state, _save.GetCoffeeMakerById, _save.Roster.GetCharacterById, _config,
+            _save.Resources.MaxCostReduction, _save.Resources.MaxTipChance, _save.Resources.TipGoldBonus);
     }
     public double TotalRetiredRate
     {
-        get { double total = 0; if (State != null) foreach (var cafe in State.locations) if (cafe.retired) total += cafe.goldPerSecond; return total; }
+        get { double total = 0; if (State != null) foreach (var cafe in State.locations) if (cafe.retired && EmployeeCount(cafe) > 0) total += cafe.goldPerSecond; return total; }
     }
     public void SettleOnline()
     {
@@ -188,30 +205,42 @@ public class FranchiseManager : MonoBehaviour
         double gold = 0;
         foreach (var cafe in State.locations)
         {
-            if (!cafe.retired) continue;
-            double amount = cafe.goldPerSecond * seconds;
+            if (!cafe.retired || EmployeeCount(cafe) == 0 || !EmployeeIncomeSettlement.Matches(cafe)) continue;
+            double amount = cafe.employeeProduction.goldPerSecond * seconds;
             cafe.lifetimeRevenue += amount; gold += amount;
         }
         _save.Resources.AddGold(gold); State.gold = _save.Resources.gold;
         return gold;
     }
-    private void CreditOffline(long now)
+    private bool CreditOffline(long now)
     {
-        double seconds = LocationIncomeCalculator.OfflineSeconds(State.settledThroughUtc, now, _config.OfflineCapSeconds);
-        LastOfflineGold = CreditSeconds(seconds);
-        State.settledThroughUtc = Math.Max(State.settledThroughUtc, now);
-        if (LastOfflineGold > 0) OfflineIncomeCredited?.Invoke();
+        if (_config == null || !_config.IsValid) { LastError = "Employee income settings are missing or invalid."; _offlineBlocked = true; return false; }
+        var result = EmployeeIncomeSettlement.Calculate(State, now, _save.GetCoffeeMakerById, _save.Roster.GetCharacterById,
+            _config, _save.Resources.MaxCostReduction, _save.Resources.MaxTipChance, _save.Resources.TipGoldBonus);
+        if (!_save.Commit(result.State))
+        {
+            LastError = _save.LastError; _offlineBlocked = true;
+            // Keep the old state/checkpoint, so the interval remains owed and can be retried.
+            return false;
+        }
+        _save.Adopt(result.State);
+        LastOfflineGold = result.TotalGold;
+        LastCurrentOfflineGold = result.CurrentGold;
+        LastRetiredOfflineGold = result.RetiredGold;
+        LastOfflineSeconds = result.Seconds;
+        LastError = null; _offlineBlocked = false;
+        return true;
     }
     private void Pause() { SettleOnline(); _suspended = true; }
     private void Resume(long now)
     {
-        if (!Ready || !_suspended) return;
-        long elapsed = Math.Max(0, now - State.settledThroughUtc);
-        CreditOffline(now);
-        _restoring = true; _save.ApplyState(State, elapsed); _restoring = false;
+        if (_save == null || !_save.IsInitialized || !_suspended) return;
+        if (!CreditOffline(now)) { Changed?.Invoke(); return; }
+        _restoring = true; _save.ApplyState(State); _restoring = false;
         RecalculateRates(); _save.Roster.NotifyAssignmentsChanged();
         _lastRealtime = _lastAutosave = Time.realtimeSinceStartupAsDouble; _suspended = false;
         Changed?.Invoke();
+        if (LastOfflineGold > 0) OfflineIncomeCredited?.Invoke();
     }
     public bool CanExpand => Ready && !_suspended && !IsTransitioning &&
         _save.Resources.fameLevel >= _config.RequiredFame && _save.Resources.gold >= _config.OpeningCost;
