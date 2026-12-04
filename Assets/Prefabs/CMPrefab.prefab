@@ -176,6 +176,7 @@ MonoBehaviour:
   readyToSell: 0
   sellIndicator: {fileID: 7233251677927471772}
   brewStartTime: 0
+  brewDurationSeconds: 0
 --- !u!114 &5201418386816588070
 MonoBehaviour:
   m_ObjectHideFlags: 0
