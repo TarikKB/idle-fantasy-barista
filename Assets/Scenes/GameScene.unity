@@ -3339,7 +3339,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3879,8 +3879,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4048,18 +4048,6 @@ PrefabInstance:
     - target: {fileID: 178528466911173610, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 212.44
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 189.07
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -38.50244
       objectReference: {fileID: 0}
     - target: {fileID: 1283281959356678260, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Name
@@ -4819,8 +4807,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
-  m_fontColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4986,7 +4974,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -7402,8 +7390,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7785,8 +7773,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
-  m_fontColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7922,8 +7910,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11301,10 +11289,6 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -26.817383
-      objectReference: {fileID: 0}
     - target: {fileID: 1283281959356678260, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Name
       value: FameLevelUpgrade
@@ -12561,7 +12545,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -13581,10 +13565,6 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -26.817383
-      objectReference: {fileID: 0}
     - target: {fileID: 1283281959356678260, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Name
       value: SellPriceUpgrade
@@ -14482,7 +14462,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -14646,7 +14626,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -16123,10 +16103,6 @@ PrefabInstance:
     - target: {fileID: 178528466911173610, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -26.817383
       objectReference: {fileID: 0}
     - target: {fileID: 1283281959356678260, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Name
@@ -19642,18 +19618,6 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 212.44
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 212.44
-      objectReference: {fileID: 0}
-    - target: {fileID: 782389210769053087, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -26.817474
-      objectReference: {fileID: 0}
     - target: {fileID: 1283281959356678260, guid: 078ef8278cd26794bb6936f27871eae9, type: 3}
       propertyPath: m_Name
       value: BeanRateUpgrade
@@ -20887,8 +20851,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -23246,8 +23210,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
-  m_fontColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -25999,7 +25963,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -26810,7 +26774,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.03, y: 0.005}
   m_AnchorMax: {x: 0.97, y: 0.06}
-  m_AnchoredPosition: {x: 0, y: 19.32312}
+  m_AnchoredPosition: {x: 0, y: 19.323242}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2126541230
@@ -27097,7 +27061,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6596291910826711227, guid: d47f5c4dd1f38f642bf063d2601043a4, type: 3}
+  m_Sprite: {fileID: 6679718964198813617, guid: 2fcfbca38e703e647a7574673088e0eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
